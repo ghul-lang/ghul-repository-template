@@ -7,91 +7,62 @@
 [![License](https://img.shields.io/github/license/ghul-lang/ghul-repository-template)](https://github.com/ghul-lang/ghul-repository-template/blob/main/LICENSE)
 [![ghūl](https://img.shields.io/badge/gh%C5%ABl-100%25!-information)](https://ghul.dev)
 
+This is a GitHub template repository for starting a [ghūl](https://ghul.dev) project. It has:
 
-This is a GitHub template repository for quick-starting a [ghūl language](https://ghul.dev)  project:
+- a small program that the compiler builds to a native Linux executable, and a test for it
+- a dev container, so you can edit, build and test the project without installing ghūl on your machine
+- build, test and run tasks for Visual Studio Code
+- a GitHub Actions workflow that tests and builds the program, and makes a release of it
 
-- The target is a .NET 10.0 application
-- The standard [ghūl development container image](https://hub.docker.com/r/ghul/devcontainer) is pre-configured
-- The project is pre-configured for rich language support and build tasks in Visual Studio Code
-- Continuous integration is supported via a basic build and test pipeline running on GitHub Actions
+You don't need the .NET SDK. If you want to build for .NET, see [building for .NET](#building-for-net).
 
-## Prerequisites
+## Creating your project
 
-You'll need a development environment with the [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) installed.
+Click [Use this template](https://github.com/ghul-lang/ghul-repository-template/generate), then change the name:
 
-## Recommended
+- in `ghul-project.json`, change `example-project` to the name of your program
+- in `.github/workflows/cicd.yml`, change `example-project` to the same name
+- in `.github/CODEOWNERS`, change `your-github-username` to your GitHub username
+- in `VERSION`, set the lowest version number you want for the first release
 
-[Visual Studio Code](https://code.visualstudio.com/) plus the [ghūl language Visual Studio Code extension](https://marketplace.visualstudio.com/items?itemName=degory.ghul) will give you rich language support, including:
-  - syntax highlighting
-  - error highlighting as you type
-  - code snippets
-  - symbol information on hover
-  - intelligent code completion
-  - function signature help
-  - find uses
-  - go to/peek definition
-  - go to symbol in file
-  - go to symbol in workspace
-  - go to implementations
-  - rename symbol across workspace
- 
-## Creating your ghūl project repository from the template
+## Opening your project
 
-Click the ['Use this template'](https://github.com/ghul-lang/ghul-repository-template/generate) button.
+You can open your project in a container or on your own machine:
 
-## Opening your new ghūl project repo
+- **In a [GitHub Codespace](https://github.com/features/codespaces):** click **Code**, then **Codespaces**.
+- **In a container on your machine:** install Docker, [Visual Studio Code](https://code.visualstudio.com/) and its [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension. Open the folder, then choose **Reopen in Container**.
+- **Without a container:** install Visual Studio Code and the [ghūl extension](https://marketplace.visualstudio.com/items?itemName=degory.ghul). The extension offers to install the `ghul` command-line tool. You can also [install it yourself](https://github.com/ghul-lang/ghul-cli#installing).
 
-The quickest way to get started is to open your repo in a GitHub [Codespace](https://github.com/features/codespaces)
+In the containers, the extension installs `ghul` when you open the project. Open a new terminal after that to use `ghul` there.
 
-Another quick and easy option, if you have Docker on your development machine, is to use the Visual Studio Code [Remote - Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension.
+## Building, running and testing
 
-Alternatively, clone the repo to a workspace on a host that supports the [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
-
-## Building your ghūl application
-
-Assuming you're using Visual Studio Code, the default build task is auto-configured and you can build the application with either:
-- `<Ctrl>` + `<Shift>` + `B`, or
-- `<Ctrl>` + `<Shift>` + `P`, choose `Run Task`, then choose the build task from the list
-
-Or you can build from the the command line using standard .NET SDK commands
-
-```
-$ dotnet build
+```sh
+ghul build      # writes the program to out/native
+ghul run        # builds the program and runs it
+ghul test       # builds the tests and runs them
 ```
 
-## Running your application
+In Visual Studio Code, press `Ctrl+Shift+B` to build. To test or run, choose **Tasks: Run Task** from the command palette.
 
-The build output is a simple .NET console application (`example-project`). The application can be run via the pre-configured VSCode test task: 
-- `Ctrl` + `Shift` + `P`, choose `Run Task`, choose the run task from the list
+The source files are in `src` and the tests are in `tests`. The compiler reads every `.ghul` file in them. A test is a function marked with `@test()`.
 
-Or it can be run from the command line with:
-```
-$ dotnet run
-```
+To use a library, run `ghul add <name> <git-url>`, or add it to `dependencies` in `ghul-project.json`. The [ghul-cli documentation](https://github.com/ghul-lang/ghul-cli/blob/main/docs/projects.md) describes everything you can put in that file.
 
-## CI/CD pipeline
+## The workflow
 
-The template includes a basic CI/CD pipeline built with GitHub actions (see `.github/workflows/cicd.yml`)
+GitHub runs `.github/workflows/cicd.yml` for each pull request and each push to `main`. It runs the tests, builds the program for Linux x64, and checks that the built program runs. For a push to `main`, it also makes a GitHub release that contains the program.
 
-On every pull request the pipeline will:
-- Bump the version number and tags the repo
-- Build the feature branch
-- Run a couple of simple example tests
-- Package the project
-- Optionally push the package to GitHub with a beta version number
+## Building for .NET
 
-For pushes to main, the pipeline will also:
-- Optionally push the the package to GitHub and NuGet.org
-- Create a new release with a changelog based on the the commit log
+To build for .NET as well as Linux:
 
-## Extending your application
+1. In `ghul-project.json`, change `targets` to `["native", "dotnet"]`.
+2. In `.devcontainer/devcontainer.json`, change `image` to `mcr.microsoft.com/dotnet/sdk:10.0`. Without a container, install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+3. Build with `ghul build --target dotnet`, or build and run with `ghul run --target dotnet`. Run the tests with `ghul test` as before: they run as a native program, because the ghūl test library doesn't support .NET.
 
-- The sample application executable is named `example-project`. You can change this by renaming `example-project.ghulproj`
-- Add additional `.ghul` source files to the `src/` folder
-- Reference additional NuGet packages via 'dotnet package add ...'
+If you want an MSBuild project, for example to make a NuGet package, use the [ghūl .NET templates](https://github.com/ghul-lang/ghul-templates) instead.
 
-## Nice to have
-ghūl code looks best in the [Fira Code](https://github.com/tonsky/FiraCode) font. Fira Code combined with the `ss07` ligatures setting in `settings.json` gives the preferred rendering of ghūl operators/
 ## Issues
 
 [View open issues](https://github.com/ghul-lang/ghul/issues?q=is%3Aopen+is%3Aissue+label%3Aghul-repository-template) or [raise a new one](https://github.com/ghul-lang/ghul/issues/new?labels=ghul-repository-template).

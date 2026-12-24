@@ -1,0 +1,6 @@
+namespace Example.Tests is
+    @test()
+    greeting_names_the_person_greeted() is
+        assert greeting("Ada") =~ "Hello Ada!"
+    si
+si
