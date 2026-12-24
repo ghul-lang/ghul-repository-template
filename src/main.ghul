@@ -1,0 +1,7 @@
+use IO.Std.write_line
+
+entry(args: string[]) is
+    let name = if args.count > 0 then args[0] else "world" fi
+
+    write_line(Example.greeting(name))
+si

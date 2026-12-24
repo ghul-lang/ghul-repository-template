@@ -1,0 +1,15 @@
+{
+    "name": "example-project",
+    "kind": "program",
+    "targets": ["native"],
+    "sources": ["src/**/*.ghul"],
+    "dependencies": {
+        "ghul-runtime": { "version": ">=64.0.1" }
+    },
+    "test": {
+        "sources": ["tests/**/*.ghul"],
+        "dependencies": {
+            "ghul-testing": { "git": "https://github.com/ghul-lang/ghul-testing", "version": ">=0.7.0" }
+        }
+    }
+}

@@ -1,11 +1,10 @@
 {
-	"image": "mcr.microsoft.com/devcontainers/dotnet:11.0",
-	"containerUser": "vscode",
-	"customizations": {
-		"vscode": {
-			"extensions": [
-				"degory.ghul"
-			]
-		}
-	}
+  "name": "ghūl",
+  "image": "buildpack-deps:trixie-scm",
+  "customizations": {
+    "vscode": {
+      "extensions": ["degory.ghul"],
+      "settings": { "ghul.installTool": "always" }
+    }
+  }
 }
