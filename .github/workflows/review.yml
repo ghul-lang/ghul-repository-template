@@ -49,7 +49,7 @@ jobs:
 
         What to watch for here:
         - Everything is copied into other people's repositories. A name, secret, variable or permission that only ghul-lang has must not be needed for the copy's build, tests or release.
-        - The names README.md tells the user to change (`example-project`, `your-github-username`) stay the same in every file that has them, and README.md lists every file.
+        - The names README.md tells the user to change (`example-project`, and `degory` in `.github/CODEOWNERS`) stay the same in every file that has them, and README.md lists every file.
         - A change to the commands, targets, dev container or workflow comes with the matching change to README.md.
         - The program and test stay small. They are the first ghūl a new user reads.
         - A clone builds with only the ghul command-line tool, without the .NET SDK.
