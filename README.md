@@ -24,6 +24,7 @@ Click [Use this template](https://github.com/ghul-lang/ghul-repository-template/
 - in `.github/workflows/cicd.yml`, change `example-project` to the same name
 - in `.github/CODEOWNERS`, change `your-github-username` to your GitHub username
 - in `VERSION`, set the lowest version number you want for the first release
+- delete `.github/workflows/review.yml`, which only reviews changes to this template
 
 ## Opening your project
 

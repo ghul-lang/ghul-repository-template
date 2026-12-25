@@ -1,0 +1,61 @@
+name: Code review
+
+# Reviews changes to the ghūl repository template itself. In a project made from
+# the template the job is always skipped, so you can delete this file.
+#
+# It is separate from the CI workflow, so taking a pull request out of draft or
+# editing its description starts a new review without starting CI again. To have
+# a pull request reviewed again in full, run it by hand from that pull request's
+# branch.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+    branches: [ main ]
+
+  workflow_dispatch:
+    inputs:
+      pull-request-number:
+        description: "Number of the pull request to review. Run it from the pull request's own branch, so the review reads that branch's files."
+        required: true
+        type: string
+
+jobs:
+  code_review:
+    name: Code review
+    if: ${{ github.repository == 'ghul-lang/ghul-repository-template' && (github.event_name == 'workflow_dispatch' || ((github.event.action != 'edited' || github.event.changes.body != null) && github.event.pull_request.draft == false && github.event.pull_request.head.repo.full_name == github.repository)) }}
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: claude-review-${{ github.event.pull_request.number || inputs.pull-request-number }}
+      cancel-in-progress: true
+    uses: ghul-lang/ghul-code-review/.github/workflows/review.yml@v11
+    with:
+      pull-request-number: ${{ inputs.pull-request-number }}
+      runner: ubuntu-latest
+      provider: ${{ vars.CODE_REVIEW_PROVIDER }}
+      idle-timeout-seconds: ${{ fromJSON(vars.CLAUDE_REVIEW_IDLE_TIMEOUT_SECONDS || '180') }}
+      max-attempts: ${{ fromJSON(vars.CLAUDE_REVIEW_MAX_ATTEMPTS || '1') }}
+      gh-app-id: ${{ vars.GHUL_REVIEWER_APP_ID }}
+      ghul-reference: true
+      prompt: |
+        Review pull request #${{ inputs.pull-request-number || github.event.pull_request.number }} on ${{ github.repository }}.
+
+        You run in parallel with CI. Whether the diff builds and passes its tests is gated by CI before merge - that's not your job. Trust the diff as written.
+
+        This repository is a GitHub template: people copy it to start a ghūl project. It has a small native program, a test, a dev container, editor tasks and a CI workflow.
+
+        Read README.md first: it tells a new user what to change and how to build. GHUL.md is the ghūl language reference; consult it for the source.
+
+        What to watch for here:
+        - Everything is copied into other people's repositories. A name, secret, variable or permission that only ghul-lang has must not be needed for the copy's build, tests or release.
+        - The names README.md tells the user to change (`example-project`, `your-github-username`) stay the same in every file that has them, and README.md lists every file.
+        - A change to the commands, targets, dev container or workflow comes with the matching change to README.md.
+        - The program and test stay small. They are the first ghūl a new user reads.
+        - A clone builds with only the ghul command-line tool, without the .NET SDK.
+    secrets:
+      claude-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      qwen-auth-token: ${{ secrets.QWEN_API_KEY }}
+      openrouter-auth-token: ${{ secrets.OPENROUTER_API_KEY }}
+      zai-auth-token: ${{ secrets.ZAI_API_KEY }}
+      gh-app-private-key: ${{ secrets.GHUL_REVIEWER_PRIVATE_KEY }}
